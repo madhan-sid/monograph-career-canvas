@@ -10,6 +10,6 @@ export const profile = {
   college: null as string | null,
   year: null as string | null,
   email: "madhansuresh2008@gmail.com" as string | null,
-  linkedin: null as string | null,
+  linkedin: "https://www.linkedin.com/in/madhan-s-v-239468419" as string | null,
   projects: [] as Project[],
 };

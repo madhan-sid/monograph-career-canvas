@@ -180,7 +180,7 @@ function Index() {
               Portfolio
             </p>
             <h1
-              className="animate-rise mt-6 font-display text-6xl leading-[1.02] text-foreground sm:text-7xl md:text-8xl"
+              className="animate-rise mt-6 font-display text-5xl leading-[1.02] break-words text-foreground sm:text-7xl md:text-8xl"
               style={{ animationDelay: "120ms" }}
             >
               {profile.name}
