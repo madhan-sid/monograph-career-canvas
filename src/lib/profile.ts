@@ -9,7 +9,7 @@ export const profile = {
   degree: "B.Com Computer Applications",
   college: "Thavathiru Santhalinga Adigalar Arts, Science and Tamil College" as string | null,
   year: null as string | null,
-  email: "madhansuresh2008@gmail.com" as string | null,
+  email: "svmadhan18@gmail.com" as string | null,
   linkedin: "https://www.linkedin.com/in/madhan-s-v-239468419" as string | null,
   projects: [] as Project[],
 };
