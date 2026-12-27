@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+// Content is visible by default, so it can be read without scripts. Once the
+// page is running, anything still below the screen is hidden and fades in as
+// the visitor scrolls to it.
 export function Reveal({
   children,
   className = "",
@@ -10,19 +13,17 @@ export function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [state, setState] = useState<"static" | "pending" | "shown">("static");
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setShown(true);
-      return;
-    }
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    setState("pending");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          setShown(true);
+          setState("shown");
           io.disconnect();
         }
       },
@@ -35,7 +36,7 @@ export function Reveal({
   return (
     <div
       ref={ref}
-      data-shown={shown}
+      data-reveal={state}
       className={`reveal ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >

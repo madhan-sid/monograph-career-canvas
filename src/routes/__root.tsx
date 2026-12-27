@@ -81,13 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MONOGRAPH — Portfolio" },
-      { name: "description", content: "Personal portfolio of MONOGRAPH, a B.Com Computer Applications student." },
-      { name: "author", content: "MONOGRAPH" },
-      { property: "og:title", content: "MONOGRAPH — Portfolio" },
-      { property: "og:description", content: "Personal portfolio of MONOGRAPH, a B.Com Computer Applications student." },
+      { title: "Madhan-sid — MONOGRAPH Portfolio" },
+      { name: "description", content: "Portfolio of Madhan-sid, a B.Com Computer Applications student." },
+      { name: "author", content: "Madhan-sid" },
+      { property: "og:title", content: "Madhan-sid — MONOGRAPH Portfolio" },
+      { property: "og:description", content: "Portfolio of Madhan-sid, a B.Com Computer Applications student." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       {

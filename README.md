@@ -1,28 +1,12 @@
-# Monograph Career Canvas
+# MONOGRAPH
 
-Create a premium, minimalist personal portfolio website for a B.Com Computer Applications student.
+Personal portfolio of Madhan-sid, a B.Com Computer Applications student at Thavathiru Santhalinga Adigalar Arts, Science and Tamil College.
 
-Design style:
+**Live site**: https://madhan-sid.github.io/monograph-career-canvas/
 
-- Elegant, modern and professional.
-- Light ivory and white background.
-- Subtle champagne-gold accents.
-- Clean typography and smooth animations.
-
-Sections:
-
-1. Home – professional introduction.
-2. About Me – education and career goals.
-3. Skills – Basic Excel, Beginner SQL, Accounting and Computer Applications.
-4. Certifications – HP LIFE and Bharathidasan University IECD.
-5. Projects – showcase practical business and finance projects.
-6. Contact – email and LinkedIn profile.
-
-Make it responsive for mobile phones and desktop. Ensure all navigation links and buttons work. Do not use fake information.
+Personal details and projects are edited in `src/lib/profile.ts`.
 
 This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://monograph-career-canvas.lovable.app
 
 ## Build with Lovable
 

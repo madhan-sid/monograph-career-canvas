@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://madhan-sid.github.io/monograph-career-canvas/sitemap.xml

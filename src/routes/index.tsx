@@ -1,27 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Award,
-  BookOpen,
-  Calculator,
-  Database,
-  GraduationCap,
-  Linkedin,
-  Mail,
-  Menu,
-  Monitor,
-  Table2,
-  Target,
-  X,
-} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowUpRight, Linkedin, Mail, Menu, X } from "lucide-react";
 
 import { Reveal } from "@/components/Reveal";
-import { profile } from "@/lib/profile";
+import { profile, type Project } from "@/lib/profile";
 
-const title = `${profile.name} — ${profile.degree} Portfolio`;
-const description = `Portfolio of ${profile.name}, a ${profile.degree} student: skills in Excel, SQL, accounting and computer applications, certifications and projects.`;
+const title = `${profile.name} — ${profile.degree} Student | ${profile.brand}`;
+const description = `Portfolio of ${profile.name}, a ${profile.degree} student${
+  profile.college ? ` at ${profile.college}` : ""
+}. Basic Excel, beginner SQL and coursework in accounting and computer applications.`;
+const shareImage = `${profile.siteUrl}og.png`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,8 +18,37 @@ export const Route = createFileRoute("/")({
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "profile" },
+      { property: "og:url", content: profile.siteUrl },
+      { property: "og:site_name", content: profile.brand },
+      { property: "og:image", content: shareImage },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: `${profile.name}, ${profile.degree} student — ${profile.brand} portfolio`,
+      },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: shareImage },
+    ],
+    links: [{ rel: "canonical", href: profile.siteUrl }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: profile.name,
+          url: profile.siteUrl,
+          description: `${profile.degree} student`,
+          ...(profile.college
+            ? { affiliation: { "@type": "CollegeOrUniversity", name: profile.college } }
+            : {}),
+          ...(profile.email ? { email: `mailto:${profile.email}` } : {}),
+          ...(profile.linkedin ? { sameAs: [profile.linkedin] } : {}),
+          knowsAbout: profile.interests,
+        }),
+      },
     ],
   }),
   component: Index,
@@ -47,29 +64,17 @@ const nav = [
 ];
 
 const skills = [
+  { name: "Microsoft Excel", level: "Basic", text: "Basic level. I am still learning it." },
+  { name: "SQL", level: "Beginner", text: "Beginner level. I have only recently started." },
   {
-    icon: Table2,
-    name: "Microsoft Excel",
-    level: "Basic",
-    text: "Entering and organising data, simple formulas and tidy, readable worksheets.",
-  },
-  {
-    icon: Database,
-    name: "SQL",
-    level: "Beginner",
-    text: "Writing simple queries to read, filter and sort information in a database.",
-  },
-  {
-    icon: Calculator,
     name: "Accounting",
-    level: "Coursework",
-    text: "Core accounting principles studied as part of the B.Com curriculum.",
+    level: "Academic coursework",
+    text: "Studied as a subject in my B.Com course.",
   },
   {
-    icon: Monitor,
     name: "Computer Applications",
-    level: "Coursework",
-    text: "Using computer tools and software to support everyday business tasks.",
+    level: "Academic coursework",
+    text: "Studied as a subject in my B.Com course.",
   },
 ];
 
@@ -86,50 +91,148 @@ const certifications = [
   },
 ];
 
+const section = "mx-auto max-w-5xl px-6 py-16 md:px-10 md:py-24";
+const label = "text-[0.8125rem] uppercase tracking-[0.2em] text-gold-deep";
+const primaryButton =
+  "inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm tracking-wide text-primary-foreground transition-opacity hover:opacity-85 sm:w-auto";
+const secondaryButton =
+  "inline-flex w-full items-center justify-center gap-2 rounded-full border border-gold px-7 py-3.5 text-sm tracking-wide text-foreground transition-colors hover:bg-gold-soft sm:w-auto";
+const pendingButton =
+  "inline-flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-gold px-7 py-3.5 text-sm tracking-wide text-gold-deep sm:w-auto";
+
 function Pending({ children }: { children: string }) {
   return (
-    <span className="inline-block rounded-full border border-dashed border-gold px-3 py-1 text-xs tracking-wide text-gold-deep">
+    <span className="inline-block rounded-full border border-dashed border-gold px-3 py-1 text-[0.8125rem] tracking-wide text-gold-deep">
       {children}
     </span>
   );
 }
 
-function SectionHeading({ index, label, title }: { index: string; label: string; title: string }) {
+function SectionHeading({ index, title }: { index: string; title: string }) {
   return (
-    <Reveal className="mb-12 md:mb-16">
-      <p className="flex items-center gap-3 text-xs uppercase tracking-[0.28em] text-gold-deep">
+    <Reveal className="mb-10 md:mb-14">
+      <p className={`flex items-center gap-3 ${label}`}>
         <span>{index}</span>
-        <span className="h-px w-10 bg-gold" />
-        <span>{label}</span>
+        <span aria-hidden className="h-px w-10 bg-gold" />
       </p>
-      <h2 className="mt-5 font-display text-4xl leading-tight text-foreground md:text-5xl">
+      <h2 className="mt-4 font-display text-4xl leading-tight text-foreground md:text-5xl">
         {title}
       </h2>
     </Reveal>
   );
 }
 
-const section = "mx-auto max-w-5xl px-6 py-20 md:px-10 md:py-28";
-const card =
-  "h-full rounded-lg border border-border bg-card p-7 transition duration-500 hover:-translate-y-1 hover:border-gold hover:shadow-soft";
+function Fact({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 border-t border-border py-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+      <dt className={label}>{term}</dt>
+      <dd className="leading-relaxed text-foreground">{children}</dd>
+    </div>
+  );
+}
+
+function ProjectEntry({ project, index }: { project: Project; index: number }) {
+  const details = [
+    { term: "Problem", text: project.problem },
+    { term: "My contribution", text: project.contribution },
+    { term: "Key learning", text: project.learning },
+  ].filter((d): d is { term: string; text: string } => Boolean(d.text));
+
+  return (
+    <article className="grid gap-6 border-t border-border py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12">
+      <div>
+        <p className={label}>{String(index + 1).padStart(2, "0")}</p>
+        <h3 className="mt-3 font-display text-3xl">{project.title}</h3>
+        <p className="mt-3 leading-relaxed text-muted-foreground">{project.summary}</p>
+        {project.tools && project.tools.length > 0 && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            <span className="text-foreground">Tools:</span> {project.tools.join(", ")}
+          </p>
+        )}
+        {(project.repo || project.demo) && (
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            {project.repo && (
+              <a
+                href={project.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={secondaryButton}
+              >
+                GitHub repository <ArrowUpRight aria-hidden className="size-4" />
+              </a>
+            )}
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={secondaryButton}
+              >
+                Live demo <ArrowUpRight aria-hidden className="size-4" />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+      <div>
+        {project.screenshot && (
+          <img
+            src={`${import.meta.env.BASE_URL}${project.screenshot.file}`}
+            alt={project.screenshot.alt}
+            loading="lazy"
+            className="mb-6 w-full rounded-sm border border-border"
+          />
+        )}
+        {details.length > 0 && (
+          <dl>
+            {details.map((d) => (
+              <Fact key={d.term} term={d.term}>
+                {d.text}
+              </Fact>
+            ))}
+          </dl>
+        )}
+      </div>
+    </article>
+  );
+}
 
 function Index() {
   const [open, setOpen] = useState(false);
-  const initial = profile.name.trim().split(/\s+/).pop()?.charAt(0) ?? "";
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <div className="min-h-screen bg-background font-sans font-light text-foreground">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6 md:px-10">
-          <a href="#home" className="font-display text-xl tracking-wide text-foreground">
-            {profile.name}
+          <a
+            href="#home"
+            aria-label={`${profile.brand} — back to top`}
+            className="font-display text-xl tracking-[0.12em] text-foreground"
+          >
+            {profile.brand}
           </a>
           <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
             {nav.map((n) => (
               <a
                 key={n.href}
                 href={n.href}
-                className="text-sm tracking-wide text-muted-foreground transition-colors hover:text-gold-deep"
+                className="text-sm tracking-wide text-muted-foreground transition-colors hover:text-foreground"
               >
                 {n.label}
               </a>
@@ -139,23 +242,25 @@ function Index() {
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
-            className="-mr-2 flex size-10 items-center justify-center text-foreground md:hidden"
+            className="-mr-2 flex size-11 items-center justify-center text-foreground md:hidden"
           >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
           </button>
         </div>
         {open && (
           <nav
+            id="mobile-menu"
             aria-label="Mobile"
-            className="animate-rise border-t border-border bg-background px-6 py-4 md:hidden"
+            className="border-t border-border bg-background px-6 py-2 md:hidden"
           >
             {nav.map((n) => (
               <a
                 key={n.href}
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className="block border-b border-border py-3 text-base tracking-wide text-foreground last:border-0"
+                className="block border-b border-border py-3.5 text-base tracking-wide text-foreground last:border-0"
               >
                 {n.label}
               </a>
@@ -164,96 +269,96 @@ function Index() {
         )}
       </header>
 
-      <main>
+      <main id="main">
         {/* Home */}
-        <section
-          id="home"
-          className="relative flex min-h-svh items-center overflow-hidden px-6 pt-16 md:px-10"
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-32 -top-24 size-[28rem] rounded-full bg-gold-soft opacity-70 blur-3xl"
-          />
-          <div className="relative mx-auto w-full max-w-5xl py-16">
-            <p className="animate-rise flex items-center gap-3 text-xs uppercase tracking-[0.28em] text-gold-deep">
-              <span className="h-px w-10 bg-gold" />
-              Portfolio
+        <section id="home" className="flex min-h-svh items-center px-6 pt-16 md:px-10">
+          <div className="mx-auto w-full max-w-5xl py-14">
+            <p className={`animate-rise flex items-center gap-3 ${label}`}>
+              <span aria-hidden className="h-px w-10 bg-gold" />
+              {profile.brand} · Portfolio
             </p>
             <h1
-              className="animate-rise mt-6 font-display text-5xl leading-[1.02] break-words text-foreground sm:text-7xl md:text-8xl"
-              style={{ animationDelay: "120ms" }}
+              className="animate-rise mt-6 font-display text-6xl leading-[1.02] break-words text-foreground sm:text-7xl md:text-8xl"
+              style={{ animationDelay: "80ms" }}
             >
               {profile.name}
             </h1>
             <p
-              className="animate-rise mt-5 font-display text-2xl italic text-gold-deep md:text-3xl"
+              className="animate-rise mt-4 font-display text-2xl italic text-gold-deep md:text-3xl"
+              style={{ animationDelay: "160ms" }}
+            >
+              {profile.degree} Student
+            </p>
+            <ul
+              aria-label="Areas of study"
+              className="animate-rise mt-6 flex flex-wrap gap-x-3 gap-y-1 text-sm uppercase tracking-[0.16em] text-foreground"
               style={{ animationDelay: "240ms" }}
             >
-              {profile.degree} student
-            </p>
+              {profile.focus.map((f, i) => (
+                <li key={f} className="flex items-center gap-3">
+                  {i > 0 && (
+                    <span aria-hidden className="text-gold">
+                      |
+                    </span>
+                  )}
+                  {f}
+                </li>
+              ))}
+            </ul>
             <p
-              className="animate-rise mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground"
-              style={{ animationDelay: "360ms" }}
+              className="animate-rise mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground"
+              style={{ animationDelay: "320ms" }}
             >
-              A commerce student building a foundation in accounting, spreadsheets and data, and
-              learning how business and technology work together.
+              I study {profile.degree}
+              {profile.college ? ` at ${profile.college}` : ""}. My coursework covers accounting
+              and computer applications, and I am learning Excel and SQL alongside it.
             </p>
             <div
               className="animate-rise mt-10 flex flex-col gap-3 sm:flex-row"
-              style={{ animationDelay: "480ms" }}
+              style={{ animationDelay: "400ms" }}
             >
-              <a
-                href="#projects"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm tracking-wide text-primary-foreground transition hover:opacity-90"
-              >
-                View projects <ArrowDown className="size-4" />
+              <a href="#contact" className={primaryButton}>
+                Contact me
               </a>
-              <a
-                href="#contact"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-gold px-7 py-3.5 text-sm tracking-wide text-foreground transition hover:bg-gold-soft"
-              >
-                Get in touch
+              <a href="#skills" className={secondaryButton}>
+                See my skills
               </a>
             </div>
           </div>
-          <span
-            aria-hidden
-            className="absolute bottom-10 right-6 hidden font-display text-[11rem] leading-none text-gold-soft md:right-10 md:block"
-          >
-            {initial}
-          </span>
         </section>
 
         {/* About */}
         <section id="about" className="border-t border-border bg-card">
           <div className={section}>
-            <SectionHeading index="01" label="About me" title="Education and career goals" />
-            <div className="grid gap-6 md:grid-cols-2">
+            <SectionHeading index="01" title="About me" />
+            <div className="grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
               <Reveal>
-                <article className={`${card} bg-background`}>
-                  <GraduationCap className="size-6 text-gold-deep" strokeWidth={1.25} />
-                  <h3 className="mt-5 font-display text-2xl">Education</h3>
-                  <p className="mt-3 text-lg text-foreground">{profile.degree}</p>
-                  <p className="mt-2 text-muted-foreground">
-                    {profile.college ?? <Pending>College name to be added</Pending>}
-                  </p>
-                  {profile.year && <p className="mt-1 text-muted-foreground">{profile.year}</p>}
-                  <p className="mt-5 leading-relaxed text-muted-foreground">
-                    A degree that combines commerce subjects such as accounting and finance with
-                    practical computer applications.
-                  </p>
-                </article>
+                <p className="text-lg leading-relaxed text-foreground">
+                  I am a {profile.degree} student. My interests are accounting, finance and
+                  business operations.
+                </p>
+                <p className="mt-5 leading-relaxed text-muted-foreground">
+                  I am still at the beginning. My Excel is basic and I have only started SQL, so
+                  this page lists my skills at the level they really are.
+                </p>
+                <h3 className="mt-10 font-display text-2xl">Career objective</h3>
+                <p className="mt-3 leading-relaxed text-muted-foreground">
+                  I am looking for an internship or entry-level role in accounting, finance or
+                  business operations. I am a fresher and have not worked in a company yet.
+                </p>
               </Reveal>
-              <Reveal delay={120}>
-                <article className={`${card} bg-background`}>
-                  <Target className="size-6 text-gold-deep" strokeWidth={1.25} />
-                  <h3 className="mt-5 font-display text-2xl">Career goals</h3>
-                  <p className="mt-3 leading-relaxed text-muted-foreground">
-                    To begin a career in accounting, finance or business operations, where I can
-                    apply what I am learning and keep growing my skills in Excel, SQL and computer
-                    applications.
-                  </p>
-                </article>
+              <Reveal delay={80}>
+                <h3 className="font-display text-2xl">Education</h3>
+                <dl className="mt-4 border-b border-border">
+                  <Fact term="Degree">{profile.degree}</Fact>
+                  <Fact term="College">
+                    {profile.college ?? <Pending>College name to be added</Pending>}
+                  </Fact>
+                  <Fact term="Year">
+                    {profile.year ?? <Pending>Year of study to be added</Pending>}
+                  </Fact>
+                  <Fact term="Interests">{profile.interests.join(", ")}</Fact>
+                </dl>
               </Reveal>
             </div>
           </div>
@@ -262,18 +367,13 @@ function Index() {
         {/* Skills */}
         <section id="skills" className="border-t border-border">
           <div className={section}>
-            <SectionHeading index="02" label="Skills" title="What I am learning and using" />
-            <div className="grid gap-6 sm:grid-cols-2">
+            <SectionHeading index="02" title="Skills and current level" />
+            <div className="grid gap-5 sm:grid-cols-2">
               {skills.map((s, i) => (
-                <Reveal key={s.name} delay={i * 90}>
-                  <article className={card}>
-                    <div className="flex items-start justify-between gap-4">
-                      <s.icon className="size-6 text-gold-deep" strokeWidth={1.25} />
-                      <span className="rounded-full bg-gold-soft px-3 py-1 text-xs uppercase tracking-[0.16em] text-gold-deep">
-                        {s.level}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 font-display text-2xl">{s.name}</h3>
+                <Reveal key={s.name} delay={i * 60}>
+                  <article className="h-full rounded-sm border border-border bg-card p-6 md:p-7">
+                    <p className={label}>{s.level}</p>
+                    <h3 className="mt-3 font-display text-2xl">{s.name}</h3>
                     <p className="mt-2 leading-relaxed text-muted-foreground">{s.text}</p>
                   </article>
                 </Reveal>
@@ -285,17 +385,21 @@ function Index() {
         {/* Certifications */}
         <section id="certifications" className="border-t border-border bg-card">
           <div className={section}>
-            <SectionHeading index="03" label="Certifications" title="Courses completed" />
-            <div className="grid gap-6 md:grid-cols-2">
+            <SectionHeading index="03" title="Certifications and learning" />
+            <div className="border-b border-border">
               {certifications.map((c, i) => (
-                <Reveal key={c.name} delay={i * 120}>
-                  <article className={`${card} bg-background`}>
-                    <Award className="size-6 text-gold-deep" strokeWidth={1.25} />
-                    <h3 className="mt-5 font-display text-3xl">{c.name}</h3>
-                    <p className="mt-1 text-sm uppercase tracking-[0.18em] text-gold-deep">
-                      {c.issuer}
-                    </p>
-                    <p className="mt-4 leading-relaxed text-muted-foreground">{c.text}</p>
+                <Reveal key={c.name} delay={i * 60}>
+                  <article className="grid gap-3 border-t border-border py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
+                    <div>
+                      <h3 className="font-display text-3xl">{c.name}</h3>
+                      <p className={`mt-2 ${label}`}>{c.issuer}</p>
+                    </div>
+                    <div>
+                      <p className="leading-relaxed text-muted-foreground">{c.text}</p>
+                      <p className="mt-4">
+                        <Pending>Course name and date to be added</Pending>
+                      </p>
+                    </div>
                   </article>
                 </Reveal>
               ))}
@@ -306,42 +410,44 @@ function Index() {
         {/* Projects */}
         <section id="projects" className="border-t border-border">
           <div className={section}>
-            <SectionHeading index="04" label="Projects" title="Business and finance work" />
+            <SectionHeading index="04" title="Projects" />
             {profile.projects.length > 0 ? (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="border-b border-border">
                 {profile.projects.map((p, i) => (
-                  <Reveal key={p.title} delay={i * 90}>
-                    <article className={card}>
-                      <p className="font-display text-lg text-gold-deep">
-                        {String(i + 1).padStart(2, "0")}
-                      </p>
-                      <h3 className="mt-3 font-display text-2xl">{p.title}</h3>
-                      <p className="mt-2 leading-relaxed text-muted-foreground">{p.summary}</p>
-                      {p.tools && (
-                        <ul className="mt-5 flex flex-wrap gap-2">
-                          {p.tools.map((t) => (
-                            <li
-                              key={t}
-                              className="rounded-full bg-gold-soft px-3 py-1 text-xs tracking-wide text-gold-deep"
-                            >
-                              {t}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </article>
+                  <Reveal key={p.title}>
+                    <ProjectEntry project={p} index={i} />
                   </Reveal>
                 ))}
               </div>
             ) : (
               <Reveal>
-                <div className="rounded-lg border border-dashed border-gold bg-card px-7 py-14 text-center">
-                  <BookOpen className="mx-auto size-7 text-gold-deep" strokeWidth={1.25} />
-                  <p className="mt-5 font-display text-2xl">Projects to be added</p>
-                  <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted-foreground">
-                    Practical business and finance projects will appear here once their details
-                    are provided.
-                  </p>
+                <div className="grid gap-8 border-y border-border py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
+                  <div>
+                    <p className="font-display text-3xl leading-snug">
+                      No projects published yet.
+                    </p>
+                    <p className="mt-3 leading-relaxed text-muted-foreground">
+                      My first one will appear here when it is finished.
+                    </p>
+                  </div>
+                  <div>
+                    <p className={label}>Each project will show</p>
+                    <ul className="mt-4 grid gap-x-8 gap-y-2 text-muted-foreground sm:grid-cols-2">
+                      {[
+                        "What it was for",
+                        "The problem it addressed",
+                        "Tools I used",
+                        "My contribution",
+                        "A screenshot",
+                        "What I learned",
+                      ].map((item) => (
+                        <li key={item} className="flex items-baseline gap-3">
+                          <span aria-hidden className="h-px w-4 shrink-0 bg-gold" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </Reveal>
             )}
@@ -350,27 +456,21 @@ function Index() {
 
         {/* Contact */}
         <section id="contact" className="border-t border-border bg-card">
-          <div className={`${section} text-center`}>
+          <div className={section}>
+            <SectionHeading index="05" title="Contact" />
             <Reveal>
-              <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">05 — Contact</p>
-              <h2 className="mx-auto mt-5 max-w-2xl font-display text-4xl leading-tight md:text-6xl">
-                Let&rsquo;s connect
-              </h2>
-              <p className="mx-auto mt-5 max-w-md leading-relaxed text-muted-foreground">
-                Open to internships, entry-level opportunities and conversations about commerce
-                and technology.
+              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+                I am open to internships and entry-level roles in accounting, finance and
+                business operations. Email is the best way to reach me.
               </p>
-              <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 {profile.email ? (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm tracking-wide text-primary-foreground transition hover:opacity-90 sm:w-auto"
-                  >
-                    <Mail className="size-4" /> {profile.email}
+                  <a href={`mailto:${profile.email}`} className={primaryButton}>
+                    <Mail aria-hidden className="size-4" /> {profile.email}
                   </a>
                 ) : (
-                  <span className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-gold px-7 py-3.5 text-sm tracking-wide text-gold-deep sm:w-auto">
-                    <Mail className="size-4" /> Email to be added
+                  <span className={pendingButton}>
+                    <Mail aria-hidden className="size-4" /> Email to be added
                   </span>
                 )}
                 {profile.linkedin ? (
@@ -378,13 +478,15 @@ function Index() {
                     href={profile.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gold px-7 py-3.5 text-sm tracking-wide text-foreground transition hover:bg-gold-soft sm:w-auto"
+                    className={secondaryButton}
                   >
-                    <Linkedin className="size-4" /> LinkedIn <ArrowUpRight className="size-4" />
+                    <Linkedin aria-hidden className="size-4" /> LinkedIn
+                    <ArrowUpRight aria-hidden className="size-4" />
+                    <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 ) : (
-                  <span className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-gold px-7 py-3.5 text-sm tracking-wide text-gold-deep sm:w-auto">
-                    <Linkedin className="size-4" /> LinkedIn to be added
+                  <span className={pendingButton}>
+                    <Linkedin aria-hidden className="size-4" /> LinkedIn to be added
                   </span>
                 )}
               </div>
@@ -394,8 +496,7 @@ function Index() {
       </main>
 
       <footer className="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground">
-        <span className="mx-auto mb-4 block h-px w-12 bg-gold-gradient" />
-        {profile.name} · {profile.degree}
+        {profile.brand} · {profile.name} · {profile.degree}
       </footer>
     </div>
   );
