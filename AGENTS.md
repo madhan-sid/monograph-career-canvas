@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## GitHub Pages build
+
+- The GitHub Pages deploy (`.github/workflows/deploy.yml`) builds with `GITHUB_PAGES=true`; only then does `vite.config.ts` set the repo base path, prerender `/` and skip nitro, with the site in `dist/client`. Why: Pages serves static files from a sub-path, while the Lovable build must stay at `/`.
+- Reference public files with `import.meta.env.BASE_URL`, never a hard-coded leading `/`. Why: root-absolute URLs 404 under the Pages sub-path.

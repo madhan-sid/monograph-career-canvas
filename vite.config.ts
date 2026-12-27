@@ -9,10 +9,29 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
-});
+// GitHub Pages build: only when the deploy workflow sets GITHUB_PAGES=true. It serves the site
+// as static files from /monograph-career-canvas/, so the page is prerendered to HTML and the
+// server (nitro) output is skipped. Every other build (Lovable preview and publish) is unchanged.
+const isGitHubPages = process.env["GITHUB_PAGES"] === "true";
+const GITHUB_PAGES_BASE = "/monograph-career-canvas/";
+
+export default defineConfig(
+  isGitHubPages
+    ? {
+        nitro: false,
+        vite: { base: GITHUB_PAGES_BASE },
+        tanstackStart: {
+          server: { entry: "server" },
+          router: { basepath: GITHUB_PAGES_BASE },
+          pages: [{ path: "/" }],
+          prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false },
+        },
+      }
+    : {
+        tanstackStart: {
+          // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+          // nitro/vite builds from this
+          server: { entry: "server" },
+        },
+      },
+);
